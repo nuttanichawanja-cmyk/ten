@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Ice - ระบบสั่งไอศกรีมแสนหวาน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-pink: #FF85A2;
+            --pastel-blue: #A2E8DD;
+            --soft-blue: #E1F5FE;
+            --dark-pink: #D81B60;
+            --text-color: #4A4A4A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #E1F5FE 0%, #FCE4EC 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            padding-bottom: 100px;
+        }
+
+        /* Banner ร้าน */
+        .shop-banner {
+            width: 100%;
+            height: 220px;
+            background: url('https://img.wongnai.com/p/1920x0/2022/02/03/29317c9c19c646239db4f1f587e829ca.jpg') center/cover no-repeat;
+            position: relative;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .banner-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 20px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .banner-overlay h1 {
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* ส่วนกรอกข้อมูลลูกค้า */
+        .customer-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(244,143,177,0.15);
+            margin-bottom: 25px;
+            border: 2px solid #FFF1F5;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark-pink);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E1F5FE;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            background-color: #FAFDFE;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 0 4px rgba(255,133,162,0.15);
+        }
+
+        /* รายการเมนูอาหาร */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.04);
+            border: 2px solid #F6F9FC;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255,133,162,0.15);
+        }
+
+        .menu-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .menu-info {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+
+        .menu-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            height: 44px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .menu-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .price-tag {
+            color: var(--dark-pink);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .btn-add {
+            background-color: #E1F5FE;
+            color: #0288D1;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: var(--primary-pink);
+            color: white;
+        }
+
+        /* ตะกร้าสินค้าด้านล่างลอยติดหน้าจอ (Floating Cart) */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            z-index: 999;
+        }
+
+        .cart-summary {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-text h3 {
+            font-size: 18px;
+            color: var(--dark-pink);
+        }
+
+        .btn-checkout {
+            background: linear-gradient(90deg, var(--primary-pink), var(--dark-pink));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(216,27,96,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Modal ตารางใบเสร็จ / บันทึกประวัติ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            padding: 20px 10px;
+            overflow-y: auto;
+        }
+
+        .receipt-container {
+            background: white;
+            max-width: 500px;
+            margin: 30px auto;
+            border-radius: 20px;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        #receipt-print {
+            padding: 10px;
+            background: #fff;
+        }
+
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .receipt-table th, .receipt-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px dashed #DDD;
+            font-size: 14px;
+        }
+
+        .receipt-total {
+            text-align: right;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark-pink);
+            margin-top: 15px;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-modal {
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .btn-pdf { background-color: #4CAF50; color: white; }
+        .btn-close { background-color: #E0E0E0; color: #555; }
+        
+        .spinner { animation: spin 1s linear infinite; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="shop-banner">
+        <div class="banner-overlay">
+            <h1>Daily Ice คาเฟ่ไอศกรีมแสนหวาน</h1>
+            <p><i class="fa-solid fa-star"></i> มอบความสุขสดชื่นในทุกๆ วัน</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="customer-card">
+            <div class="section-title">
+                <i class="fa-solid fa-store-notch"></i> รายละเอียดโต๊ะและผู้สั่ง
+            </div>
+            <div class="form-row">
+                <div>
+                    <label for="customerName">ชื่อลูกค้า</label>
+                    <input type="text" id="customerName" placeholder="กรุณากรอกชื่อของคุณ" required>
+                </div>
+                <div>
+                    <label for="tableNo">เลือกหมายเลขโต๊ะ</label>
+                    <select id="tableNo">
+                        <option value="A1">โต๊ะ A1</option>
+                        <option value="A2">โต๊ะ A2</option>
+                        <option value="A3">โต๊ะ A3</option>
+                        <option value="A4">โต๊ะ A4</option>
+                        <option value="A5">โต๊ะ A5</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title"><i class="fa-solid fa-ice-cream"></i> เมนูไอศกรีม & ของหวาน</div>
+        <div class="menu-grid" id="icecream-menu"></div>
+
+        <div class="section-title" style="margin-top: 10px;"><i class="fa-solid fa-glass-water"></i> เมนูเครื่องดื่มดับร้อน</div>
+        <div class="menu-grid" id="drink-menu"></div>
+    </div>
+
+    <div class="cart-bar">
+        <div class="cart-summary">
+            <div class="cart-text">
+                <h3>เลือกไอศกรีมใส่ตะกร้า <span id="cart-count">(0 รายการ)</span></h3>
+                <p>ราคารวม: <span id="cart-total" style="font-weight:700; color:var(--dark-pink);">0</span> บาท</p>
+            </div>
+            <button class="btn-checkout" onclick="openOrderSummary()">
+                <i class="fa-solid fa-basket-shopping"></i> ตรวจสอบตารางและสั่งซื้อ
+            </button>
+        </div>
+    </div>
+
+    <div class="modal" id="orderModal">
+        <div class="receipt-container">
+            <div id="receipt-print">
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h2 style="color: var(--dark-pink); font-weight: 700;">Daily Ice Receipt</h2>
+                    <p id="rc-info" style="font-size: 13px; color: #666;"></p>
+                </div>
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th>รายการ</th>
+                            <th>จำนวน</th>
+                            <th>ราคารวม</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receipt-items"></tbody>
+                </table>
+                <div class="receipt-total" id="receipt-total-val"></div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn-modal btn-pdf" id="btnSubmitOrder" onclick="submitToGoogleSheet()">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> <i class="fa-solid fa-circle-notch spinner" id="load-spin"></i> บันทึกสั่งอาหาร & รับ PDF
+                </button>
+                <button class="btn-modal btn-close" onclick="closeModal()">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 🛑 ใส่ URL เว็บแอปจาก Apps Script ตรงนี้ 🛑
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxBF0kTz4f75BOP3G6fWJgGPdQRuReiwIZY_u0RGUvRtbTQmctwoYEOLg76TlVCRxIa/exec";
+
+        // คลังข้อมูลเมนูตามเงื่อนไขโจทย์
+        const icecreamItems = [
+            { id: 1, name: "วาฟเฟิลช็อกโกแลต", price: 89, img: "https://img.wongnai.com/p/1920x0/2019/08/26/5406a265547647a5a147a27d4f008d05.jpg" },
+            { id: 2, name: "ฮันนี่โทสต์วานิลลา", price: 179, img: "https://img.wongnai.com/p/400x0/2021/03/25/05e9efd071a94507ad5c9e5683c2b42a.jpg" },
+            { id: 3, name: "ช็อกโกแลตโทสต์", price: 179, img: "https://www.sgethai.com/wp-content/uploads/2021/12/honey3.jpg" },
+            { id: 4, name: "โทสต์ผลไม้สด", price: 189, img: "https://tse1.mm.bing.net/th/id/OIP.waGoMyOmqGhyKlXt55kl9AHaLH?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 5, name: "วานิลลามิลค์เชค", price: 80, img: "https://tse1.mm.bing.net/th/id/OIP.HOuM5Ibrr6kkFF3C5RIumwHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 6, name: "ไอศกรีมมะพร้าวอ่อนเสิร์ฟในลูกมะพร้าว", price: 180, img: "https://www.phattharinfood.com/wp-content/uploads/elementor/thumbs/kathi-ice-1-qqzp1769tsnp208yc513foymgh5540v55g07rxulgw.jpg" },
+            { id: 7, name: "ไอศกรีมทุเรียนหมอนทอง", price: 280, img: "https://static.thairath.co.th/media/Dtbezn3nNUxytg04aiHubivTIdANeDeQF6yBR0ZJvDh43t.jpg" }
+        ];
+
+        const drinkItems = [
+            { id: 8, name: "ชาเขียวมัทฉะ", price: 60, img: "https://image.makewebeasy.net/makeweb/0/Ub8wb5z91/MamonDrinks/%E0%B8%8A%E0%B8%B2%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%E0%B8%A1%E0%B8%B1%E0%B8%97%E0%B8%89%E0%B8%B0%E0%B9%80%E0%B8%A2%E0%B9%87%E0%B8%99.jpg" },
+            { id: 9, name: "น้ำเปล่า", price: 10, img: "https://img.th.my-best.com/product_images/d68638208391099f2dc353bffc6ab717.jpeg?ixlib=rails-4.3.1&q=70&lossless=0&w=800&h=800&fit=clip&s=7845671ef59dc1c5f371e538e82e78c3" },
+            { id: 10, name: "ชาไทย", price: 50, img: "https://thevennmedia.com/wp-content/uploads/2023/02/cold-drink-with-white-milk-tea-healthy-beverage-r-2022-12-16-03-00-21-utc-1.jpg" },
+            { id: 11, name: "สตรอว์เบอร์รีโซดา", price: 70, img: "https://www.bluemochatea.com/wp-content/uploads/2020/02/%E0%B8%AA%E0%B8%95%E0%B8%AD%E0%B9%80%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B8%B5%E0%B9%88%E0%B8%8A%E0%B8%B2%E0%B8%AA%E0%B8%94.jpg" },
+            { id: 12, name: "มะนาวโซดา", price: 40, img: "https://www.1376delivery.com/productimages/441_Fresh%20Lime%20Soda.jpg" }
+        ];
+
+        let cart = {};
+
+        // โหลดหน้าจอเมนู
+        function renderMenu(items, elementId) {
+            const container = document.getElementById(elementId);
+            items.forEach(item => {
+                container.innerHTML += `
+                    <div class="menu-card">
+                        <img src="${item.img}" class="menu-img" alt="${item.name}">
+                        <div class="menu-info">
+                            <div class="menu-name">${item.name}</div>
+                            <div class="menu-price-row">
+                                <span class="price-tag">${item.price} ฿</span>
+                                <button class="btn-add" onclick="addToCart(${item.id}, '${item.name}', ${item.price})">
+                                    <i class="fa-solid fa-plus"></i> เพิ่มลงตะกร้า
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addToCart(id, name, price) {
+            if (cart[id]) {
+                cart[id].qty += 1;
+                cart[id].total = cart[id].qty * price;
+            } else {
+                cart[id] = { name: name, price: price, qty: 1, total: price };
+            }
+            updateCartBar();
+        }
+
+        function updateCartBar() {
+            let totalCount = 0;
+            let totalPrice = 0;
+            for (let id in cart) {
+                totalCount += cart[id].qty;
+                totalPrice += cart[id].total;
+            }
+            document.getElementById('cart-count').innerText = `(${totalCount} รายการ)`;
+            document.getElementById('cart-total').innerText = totalPrice.toLocaleString();
+        }
+
+        // เปิดสรุปรายการคำสั่งซื้อ
+        function openOrderSummary() {
+            const name = document.getElementById('customerName').value.trim();
+            if(!name) {
+                alert("💕 รบกวนกรอกชื่อคุณลูกค้าก่อนสั่งซื้อนะคะ");
+                return;
+            }
+            if(Object.keys(cart).length === 0) {
+                alert("🍨 รบกวนเลือกเมนูไอศกรีมใส่ตะกร้าก่อนนะคะ");
+                return;
+            }
+
+            const table = document.getElementById('tableNo').value;
+            const now = new Date().toLocaleString('th-TH');
+            document.getElementById('rc-info').innerText = `โต๊ะ: ${table} | คุณลูกค้า: ${name}\nเวลา: ${now}`;
+
+            const tbody = document.getElementById('receipt-items');
+            tbody.innerHTML = '';
+            let grandTotal = 0;
+
+            for (let id in cart) {
+                const item = cart[id];
+                grandTotal += item.total;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.qty} x ${item.price} ฿</td>
+                        <td>${item.total} ฿</td>
+                    </tr>
+                `;
+            }
+
+            document.getElementById('receipt-total-val').innerText = `ราคารวมสุทธิ: ${grandTotal} บาท`;
+            document.getElementById('orderModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        // ยิงข้อมูลเข้า Google Sheet + สั่งบันทึกไฟล์ PDF ทันที
+        function submitToGoogleSheet() {
+            const name = document.getElementById('customerName').value.trim();
+            const table = document.getElementById('tableNo').value;
+            const spinner = document.getElementById('load-spin');
+            const btn = document.getElementById('btnSubmitOrder');
+
+            btn.disabled = true;
+            spinner.style.display = 'inline-block';
+
+            const itemsArray = [];
+            let grandTotal = 0;
+            for (let id in cart) {
+                itemsArray.push(cart[id]);
+                grandTotal += cart[id].total;
+            }
+
+            const payload = {
+                customerName: name,
+                tableNo: table,
+                items: itemsArray,
+                grandTotal: grandTotal
+            };
+
+            // ดำเนินการเจนและดาวน์โหลด PDF ให้ลูกค้าทันที
+            const element = document.getElementById('receipt-print');
+            const opt = {
+                margin:       10,
+                filename:     `DailyIce_Receipt_${table}_${name}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a5', orientation: 'portrait' }
+            };
+            
+            html2pdf().from(element).set(opt).save();
+
+            // ส่งข้อมูลไปเซฟที่ระบบ Google Sheet 后台 
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                alert("🎉 ส่งออเดอร์ไปยังห้องครัว Daily Ice และบันทึกข้อมูลลง Google Sheet ของโต๊ะคุณเรียบร้อยแล้วค่ะ!");
+                cart = {};
+                updateCartBar();
+                document.getElementById('customerName').value = '';
+                closeModal();
+            })
+            .catch(err => {
+                alert("เกิดข้อผิดพลาด: " + err.message);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            });
+        }
+
+        // เริ่มโหลดข้อมูลเมื่อเปิดเว็บ
+        window.onload = function() {
+            renderMenu(icecreamItems, 'icecream-menu');
+            renderMenu(drinkItems, 'drink-menu');
+        };
+    </script>
+</body>
+</html>
